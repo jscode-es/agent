@@ -1,0 +1,161 @@
+# Config project
+
+Cada proyecto gestionado por `agent` se define en un único archivo
+`projects/<nombre>/project.yaml`, 100% autocontenido: su propio tracker, sus
+propios repositorios, su propia fuente de diseño y de incidencias si aplica.
+No hay configuración compartida entre proyectos. Las credenciales nunca van en
+texto plano aquí — se referencian por el nombre de una variable de entorno
+(ver `.env.example`).
+
+Como referencia se usa `projects/_example/project.yaml`.
+
+## Raíz
+
+| Atributo | Tipo   | Obligatorio | Descripción                                                |
+| -------- | ------ | ----------- | ------------------------------------------------------------ |
+| `id`     | string | Sí          | Identificador único del proyecto (slug).                     |
+| `name`   | string | Sí          | Nombre legible del proyecto.                                  |
+| `tracker` | object | Sí         | Configuración del sistema de gestión de tareas. Ver [tracker](#tracker). |
+| `repos`  | array  | Sí          | Lista de repositorios del proyecto. Ver [repos](#repos).      |
+| `approvals` | object | Sí       | Política de riesgo y aprobación. Ver [approvals](#approvals). |
+| `branchNaming` | object | Sí    | Convención de nombres de rama. Ver [branchNaming](#branchnaming). |
+| `concurrency` | object | Sí     | Límites de ejecución concurrente. Ver [concurrency](#concurrency). |
+
+## `tracker`
+
+Sistema de gestión de tareas (issues) del proyecto.
+
+| Atributo         | Tipo   | Obligatorio | Descripción                                                                 |
+| ---------------- | ------ | ----------- | ---------------------------------------------------------------------------- |
+| `type`           | string | Sí          | Tipo de tracker. Adapter soportado: `jira`.                                   |
+| `baseUrl`        | string | Sí          | URL base de la instancia del tracker.                                        |
+| `projectKey`     | string | Sí          | Clave del proyecto en el tracker (p. ej. `EX` en Jira).                       |
+| `auth`           | object | No          | Credenciales de acceso a la API directa. Ver [tracker.auth](#trackerauth).    |
+| `mcp`            | object | No          | Conexión MCP, usada solo si no hay `auth`. Ver [mcp](#mcp).                   |
+| `query`          | object | Sí          | Qué tareas recoger. Ver [tracker.query](#trackerquery).                      |
+| `tagLabelPrefix` | string | Sí          | Prefijo de label usado para enrutar una tarea a un repo por su `tag`.        |
+| `riskLabelPrefix`| string | Sí          | Prefijo de label usado para marcar el riesgo asignado a una tarea.           |
+| `aiLabelPrefix`  | string | Sí          | Prefijo de label usado para marcar que una tarea la gestiona el agente/IA.   |
+| `lock`           | object | Sí          | Bloqueo de tareas en curso. Ver [tracker.lock](#trackerlock).                |
+| `transitions`    | object | Sí          | Estados a los que mover el ticket en cada hito. Ver [tracker.transitions](#trackertransitions). |
+
+### `tracker.auth`
+
+| Atributo | Tipo   | Obligatorio | Descripción                                                        |
+| -------- | ------ | ----------- | -------------------------------------------------------------------- |
+| `email`  | string | Sí          | Nombre de la variable de entorno con el email/usuario de la cuenta.  |
+| `token`  | string | Sí          | Nombre de la variable de entorno con el token/API key de acceso.     |
+
+### `mcp`
+
+Bloque común a `tracker`, `repos[].repository` y `repos[].incidentSource`. El
+agente se conecta siempre por API directa cuando la sección de credenciales
+(`auth`/`token`) está presente; `mcp` solo se usa como fallback cuando no lo
+está. No hay fallback silencioso en tiempo de ejecución: si la API falla, el
+error se propaga en vez de reintentarse por MCP.
+
+| Atributo    | Tipo   | Obligatorio | Descripción                                                                 |
+| ----------- | ------ | ----------- | ---------------------------------------------------------------------------- |
+| `command`   | string | No*         | Comando para lanzar el servidor MCP por stdio (p. ej. `npx`, `uvx`).         |
+| `args`      | array  | No          | Argumentos del comando anterior.                                             |
+| `env`       | object | No          | Variables de entorno adicionales para el proceso del servidor MCP.           |
+| `url`       | string | No*         | URL de un servidor MCP remoto (Streamable HTTP). Alternativa a `command`.    |
+| `toolNames` | object | No          | Mapa `operación lógica → nombre real de tool`, para servidores no estándar.  |
+
+\* Se requiere `command` o `url` (uno de los dos).
+
+### `tracker.query`
+
+| Atributo | Tipo   | Obligatorio | Descripción                                                     |
+| -------- | ------ | ----------- | ------------------------------------------------------------------ |
+| `jql`    | string | Sí          | Query (JQL en el caso de Jira) que filtra qué tareas recoge el agente. |
+
+### `tracker.lock`
+
+Evita que dos ejecuciones del agente tomen la misma tarea a la vez.
+
+| Atributo      | Tipo   | Obligatorio | Descripción                                              |
+| ------------- | ------ | ----------- | ------------------------------------------------------------ |
+| `labelPrefix` | string | Sí          | Prefijo de label usado para marcar una tarea como bloqueada. |
+| `ttlMinutes`  | number | Sí          | Minutos tras los cuales el bloqueo expira automáticamente.   |
+
+### `tracker.transitions`
+
+Mapea hitos del flujo del agente a estados del tracker.
+
+| Atributo         | Tipo   | Obligatorio | Descripción                                            |
+| ---------------- | ------ | ----------- | ----------------------------------------------------------- |
+| `onPlanPublished` | string | Sí         | Estado al publicar el plan de la tarea.                     |
+| `onMrOpened`      | string | Sí         | Estado al abrir el MR/PR.                                    |
+| `onMrMerged`      | string | Sí         | Estado al mergear el MR/PR.                                  |
+
+## `repos`
+
+Lista de repositorios del proyecto. Cada elemento admite:
+
+| Atributo         | Tipo   | Obligatorio | Descripción                                                                 |
+| ---------------- | ------ | ----------- | ---------------------------------------------------------------------------- |
+| `id`             | string | Sí          | Identificador único del repo dentro del proyecto.                            |
+| `tag`            | string | Sí          | Etiqueta que enruta tareas del tracker (vía `tagLabelPrefix`) a este repo.     |
+| `repository`     | object | Sí          | Plataforma y acceso al repositorio remoto. Ver [repos[].repository](#reposrepository). |
+| `local_path`     | string | Sí          | Ruta local donde el agente clona/opera sobre el repo.                        |
+| `designSource`   | object | No          | Fuente de diseño de referencia. Ver [repos[].designSource](#reposdesignsource). |
+| `incidentSource` | object | No          | Fuente de incidencias de producción. Ver [repos[].incidentSource](#reposincidentsource). |
+
+### `repos[].repository`
+
+| Atributo  | Tipo   | Obligatorio | Descripción                                                    |
+| --------- | ------ | ----------- | ------------------------------------------------------------------- |
+| `type`    | string | Sí          | Plataforma del repositorio. Adapters soportados: `gitlab`, `github`. |
+| `baseUrl` | string | Sí          | URL base de la instancia (GitLab/GitHub).                            |
+| `token`   | string | No          | Nombre de la variable de entorno con el token de acceso a la API directa. |
+| `mcp`     | object | No          | Conexión MCP, usada solo si no hay `token`. Ver [mcp](#mcp).         |
+| `path`    | string | Sí          | Ruta del repo en la plataforma (namespace/proyecto).                 |
+
+### `repos[].designSource`
+
+Opcional. Fuente de diseño usada como referencia de UI/UX al implementar.
+
+| Atributo    | Tipo   | Obligatorio | Descripción                                                |
+| ----------- | ------ | ----------- | --------------------------------------------------------------- |
+| `type`      | string | Sí          | Fuente de diseño. Adapter soportado: `figma`.                    |
+| `token`     | string | Sí          | Nombre de la variable de entorno con el token de acceso.         |
+| `fileKeys`  | array  | Sí          | Claves de los archivos de diseño relevantes para este repo.      |
+
+### `repos[].incidentSource`
+
+Opcional. Fuente de incidencias en producción; el agente las sincroniza como
+nuevas tareas del tracker cuando superan los umbrales configurados.
+
+| Atributo             | Tipo   | Obligatorio | Descripción                                                      |
+| --------------------- | ------ | ----------- | ----------------------------------------------------------------- |
+| `type`                | string | Sí          | Fuente de incidencias. Adapter soportado: `sentry`.                |
+| `organizationSlug`    | string | Sí          | Slug de la organización en la plataforma.                          |
+| `projectSlug`         | string | Sí          | Slug del proyecto en la plataforma.                                 |
+| `token`               | string | No          | Nombre de la variable de entorno con el token de acceso a la API directa. |
+| `mcp`                 | object | No          | Conexión MCP, usada solo si no hay `token`. Ver [mcp](#mcp).        |
+| `minLevel`            | string | Sí          | Severidad mínima a partir de la cual se crea una tarea (p. ej. `error`). |
+| `minEventCount`       | number | Sí          | Nº mínimo de ocurrencias del error para considerarlo relevante.     |
+| `maxNewTasksPerSync`  | number | Sí          | Tope de tareas nuevas creadas por cada sincronización.              |
+
+## `approvals`
+
+Política de riesgo y aprobación humana antes de continuar el flujo.
+
+| Atributo               | Tipo   | Obligatorio | Descripción                                                          |
+| ----------------------- | ------ | ----------- | ------------------------------------------------------------------------- |
+| `defaultRisk`           | string | Sí          | Riesgo por defecto de una tarea (p. ej. `low`, `medium`, `high`, `critical`). |
+| `riskOverrides`         | object | No          | Mapa `área → riesgo` que sobreescribe el riesgo por defecto para esa área. |
+| `requireApprovalAbove`  | string | Sí          | Nivel de riesgo a partir del cual se exige aprobación humana antes de continuar. |
+
+## `branchNaming`
+
+| Atributo  | Tipo   | Obligatorio | Descripción                                                                 |
+| --------- | ------ | ----------- | ---------------------------------------------------------------------------- |
+| `pattern` | string | Sí          | Plantilla del nombre de rama. Placeholders disponibles: `{type}`, `{jiraKey}`, `{slug}`. |
+
+## `concurrency`
+
+| Atributo             | Tipo   | Obligatorio | Descripción                                              |
+| --------------------- | ------ | ----------- | ------------------------------------------------------------- |
+| `maxConcurrentTasks`  | number | Sí          | Nº máximo de tareas que el agente procesa en paralelo para este proyecto. |

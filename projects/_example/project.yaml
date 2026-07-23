@@ -1,0 +1,71 @@
+id: example-ott
+name: 'Example OTT'
+
+tracker:
+    type: jira
+    baseUrl: https://example.atlassian.net
+    projectKey: EX
+    # auth y mcp son alternativos: si se define auth, el agente usa la API
+    # directa de Jira; mcp solo se usa como fallback si no hay auth.
+    auth:
+        email: EXAMPLE_JIRA_EMAIL
+        token: EXAMPLE_JIRA_API_TOKEN
+    # mcp:
+    #     url: https://mcp.atlassian.com/v1/sse
+    query:
+        jql: 'project = EX AND statusCategory != Done ORDER BY priority DESC, created ASC'
+    tagLabelPrefix: 'tag:'
+    riskLabelPrefix: 'risk:'
+    aiLabelPrefix: 'ai:'
+    lock:
+        labelPrefix: 'lock:'
+        ttlMinutes: 45
+    transitions:
+        onPlanPublished: 'In Progress'
+        onMrOpened: 'In Review'
+        onMrMerged: 'Done'
+
+repos:
+    - id: web
+      tag: web
+      repository:
+          type: gitlab
+          baseUrl: https://gitlab.example.es
+          token: EXAMPLE_WEB_GITLAB_TOKEN
+          path: ott/example-web
+      local_path: '../example-ott/web'
+      designSource:
+          type: figma
+          token: EXAMPLE_FIGMA_TOKEN
+          fileKeys:
+              - exampleWebFileKey
+      incidentSource:
+          type: sentry
+          organizationSlug: example
+          projectSlug: example-web
+          token: EXAMPLE_WEB_SENTRY_TOKEN
+          minLevel: error
+          minEventCount: 10
+          maxNewTasksPerSync: 5
+
+    - id: api
+      tag: backend
+      repository:
+          type: gitlab
+          baseUrl: https://gitlab.example.es
+          token: EXAMPLE_API_GITLAB_TOKEN
+          path: ott/example-api
+      local_path: '../example-ott/api'
+
+approvals:
+    defaultRisk: medium
+    riskOverrides:
+        payments: critical
+        auth: critical
+    requireApprovalAbove: medium
+
+branchNaming:
+    pattern: '{type}/{jiraKey}-{slug}'
+
+concurrency:
+    maxConcurrentTasks: 2
