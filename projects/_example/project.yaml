@@ -22,6 +22,7 @@ tracker:
     riskLabelPrefix: 'risk:'
     aiLabelPrefix: 'ai:'
     bugIssueType: 'Bug'
+    taskIssueType: 'Task'
     lock:
         labelPrefix: 'lock:'
         ttlMinutes: 45
