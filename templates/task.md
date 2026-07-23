@@ -64,11 +64,11 @@ al terminar de rellenar esta plantilla, no antes.
 
 ## Campos/labels obligatorios (fuera de la descripción)
 
-| Campo              | Valores                                                                                      | Obligatorio para que `task:read` la acepte        |
-| ------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------- | --- |
-| `tag:<plataforma>` | `web`, `app-rn`, `app-ios`, `app-android`, `tv-web`, `tv-native`, `cms`, `backend`, `common` | `desktop`                                         | Sí  |
-| `risk:<nivel>`     | `low`, `medium`, `high`, `critical`                                                          | Solo si difiere del `defaultRisk` del proyecto    |
-| `ai:<estado>`      | `ready` (el resto del flujo se detiene en cualquier otro valor o ausencia)                   | Sí, y solo cuando todo lo de arriba esté completo |
+| Campo              | Valores                                                                                                 | Obligatorio para que `task:read` la acepte        |
+| ------------------ | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `tag:<plataforma>` | `web`, `app-rn`, `app-ios`, `app-android`, `tv-web`, `tv-native`, `cms`, `backend`, `common`, `desktop` | Sí                                                  |
+| `risk:<nivel>`     | `low`, `medium`, `high`, `critical`                                                                     | Solo si difiere del `defaultRisk` del proyecto     |
+| `ai:<estado>`      | `ready` (el resto del flujo se detiene en cualquier otro valor o ausencia)                                | Sí, y solo cuando todo lo de arriba esté completo |
 
 Una tarea sin `ai:ready` nunca se asume lista, aunque la descripción parezca
 completa — la label es la única señal que `task:read` acepta.

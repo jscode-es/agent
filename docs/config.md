@@ -21,6 +21,7 @@ Como referencia se usa `projects/_example/project.yaml`.
 | `approvals` | object | Sí       | Política de riesgo y aprobación. Ver [approvals](#approvals). |
 | `branchNaming` | object | Sí    | Convención de nombres de rama. Ver [branchNaming](#branchnaming). |
 | `concurrency` | object | Sí     | Límites de ejecución concurrente. Ver [concurrency](#concurrency). |
+| `schedule` | object | No        | Ventana horaria en la que este proyecto puede procesarse en una ejecución continua de `/iniciar`. Ver [schedule](#schedule). |
 
 ## `methodology`
 
@@ -50,6 +51,7 @@ Sistema de gestión de tareas (issues) del proyecto.
 | `tagLabelPrefix` | string | Sí          | Prefijo de label usado para enrutar una tarea a un repo por su `tag`.        |
 | `riskLabelPrefix`| string | Sí          | Prefijo de label usado para marcar el riesgo asignado a una tarea.           |
 | `aiLabelPrefix`  | string | Sí          | Prefijo de label usado para marcar que una tarea la gestiona el agente/IA.   |
+| `bugIssueType`   | string | Sí          | Tipo de issue (`issuetype` en Jira) usado al crear tareas desde `incident-triager`, p. ej. `Bug`. Debe existir en el esquema del proyecto. |
 | `lock`           | object | Sí          | Bloqueo de tareas en curso. Ver [tracker.lock](#trackerlock).                |
 | `transitions`    | object | Sí          | Estados a los que mover el ticket en cada hito. Ver [tracker.transitions](#trackertransitions). |
 
@@ -114,6 +116,7 @@ Lista de repositorios del proyecto. Cada elemento admite:
 | `repository`     | object | Sí          | Plataforma y acceso al repositorio remoto. Ver [repos[].repository](#reposrepository). |
 | `local_path`     | string | Sí          | Ruta local donde el agente clona/opera sobre el repo.                        |
 | `designSource`   | object | No          | Fuente de diseño de referencia. Ver [repos[].designSource](#reposdesignsource). |
+| `accessibility`  | object | No          | Nivel de conformidad WCAG exigido a este repo. Ver [repos[].accessibility](#reposaccessibility). |
 | `incidentSource` | object | No          | Fuente de incidencias de producción. Ver [repos[].incidentSource](#reposincidentsource). |
 | `databases`      | array  | No          | Bases de datos del repo. Ver [repos[].databases](#reposdatabases).            |
 | `deployment`     | object | No          | Cómo se despliega el repo. Ver [repos[].deployment](#reposdeployment).        |
@@ -138,6 +141,18 @@ Opcional. Fuente de diseño usada como referencia de UI/UX al implementar.
 | `type`      | string | Sí          | Fuente de diseño. Adapter soportado: `figma`.                    |
 | `token`     | string | Sí          | Nombre de la variable de entorno con el token de acceso.         |
 | `fileKeys`  | array  | Sí          | Claves de los archivos de diseño relevantes para este repo.      |
+
+### `repos[].accessibility`
+
+Opcional. Solo aplica a repos frontend (`tag` con UI propia: `web`,
+`app-rn`, `app-ios`, `app-android`, `tv-web`, `tv-native`, `cms`, `desktop`).
+Si está presente, `factory` autorrevisa el diff contra la skill
+`accessibility` (`.claude/skills/accessibility/`) al nivel indicado, igual
+que ya hace con `security`/`performance`.
+
+| Atributo | Tipo   | Obligatorio | Descripción                                                              |
+| -------- | ------ | ----------- | --------------------------------------------------------------------------- |
+| `level`  | string | Sí          | Nivel de conformidad WCAG objetivo: `A`, `AA` o `AAA`.                       |
 
 ### `repos[].incidentSource`
 
@@ -218,3 +233,17 @@ Política de riesgo y aprobación humana antes de continuar el flujo.
 | Atributo             | Tipo   | Obligatorio | Descripción                                              |
 | --------------------- | ------ | ----------- | ------------------------------------------------------------- |
 | `maxConcurrentTasks`  | number | Sí          | Nº máximo de tareas que el agente procesa en paralelo para este proyecto. |
+
+## `schedule`
+
+Opcional. Solo relevante cuando `/iniciar` se ejecuta de forma recurrente
+(p. ej. una rutina en la nube que lo relanza cada hora). Si un proyecto no
+tiene `schedule`, se procesa en cualquier ejecución, a cualquier hora — el
+campo no afecta a una invocación manual de `/iniciar <nombre>`, solo permite
+que una ejecución periódica se salte el proyecto fuera de su ventana.
+
+| Atributo    | Tipo    | Obligatorio | Descripción                                                              |
+| ----------- | ------- | ----------- | ------------------------------------------------------------------------- |
+| `days`      | string  | Sí          | `weekdays` (lunes a viernes) o `all` (toda la semana).                     |
+| `hours`     | string  | Sí          | Ventana horaria en formato `HH:MM-HH:MM`, hora local de `timezone`.        |
+| `timezone`  | string  | Sí          | Zona horaria IANA (p. ej. `Europe/Madrid`) en la que se evalúan `days`/`hours`. |

@@ -7,7 +7,8 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 Eres la fase `factory` del flujo de `agent` — el nombre que ya usa
 `templates/task.md` para esta fase. Recibes una tarea con plan publicado (y,
 si el riesgo lo exigía, ya aprobada). Tu trabajo es dejar el código listo en
-una rama, sin abrir el PR/MR todavía — eso es `pr-publisher`.
+una rama, **sin commitear** — eso es `committer`, y antes de él, en repos
+frontend, `qa` verifica en vivo lo que este gate no puede cubrir.
 
 ## Pasos
 
@@ -53,9 +54,12 @@ una rama, sin abrir el PR/MR todavía — eso es `pr-publisher`.
       (`.claude/skills/security/`) y `performance`
       (`.claude/skills/performance/`) — su propio checklist te dice cuándo
       aplican (inputs/auth/secretos/subida de archivos para `security`;
-      queries/listados/render/red para `performance`). Corrige lo que
-      encuentres ahí mismo, no lo dejes para una revisión humana salvo que
-      requiera una decisión de producto.
+      queries/listados/render/red para `performance`). Si el repo tiene
+      `repos[].accessibility` configurado, autorrevisa también contra
+      `accessibility` (`.claude/skills/accessibility/`) al nivel WCAG
+      indicado (`A`/`AA`/`AAA`). Corrige lo que encuentres ahí mismo, no lo
+      dejes para una revisión humana salvo que requiera una decisión de
+      producto.
    b. **Checks automatizados** del propio repo gestionado (typecheck, lint,
       tests, cobertura — los que tenga configurados).
    Si algo de lo anterior falla, **no continúes**: no commitees, no hagas
@@ -67,11 +71,6 @@ una rama, sin abrir el PR/MR todavía — eso es `pr-publisher`.
    comandos relevantes corridos, decisiones tomadas y resultado. Es la zona
    de auditoría, no la mezcles con el commit de producto salvo que el propio
    repo gestionado decida versionarla (ver `README.md`).
-10. Commitea y sube la rama:
-    ```
-    npx tsx scripts/cli/run.ts git commitAll '{"config": {"localPath": "<local_path>"}, "args": ["<mensaje>"]}'
-    npx tsx scripts/cli/run.ts git push '{"config": {"localPath": "<local_path>"}, "args": ["<rama>"]}'
-    ```
 
 ## Reglas no negociables aplicables aquí
 
@@ -83,7 +82,8 @@ ejecutes un despliegue real (ver `CLAUDE.md`).
 
 ## Salida
 
-Rama subida, resumen de los cambios hechos (incluyendo migraciones o
-artefactos de despliegue si aplicó), resultado del gate de calidad, y ruta
-del registro en `agent/history/`. Si el gate de calidad falló, deja claro que
-la tarea no llegó a `pr-publisher` y por qué.
+Rama con el código listo pero **sin commitear**, resumen de los cambios
+hechos (incluyendo migraciones o artefactos de despliegue si aplicó),
+resultado del gate de calidad, y ruta del registro en `agent/history/`. Si
+el gate de calidad falló, deja claro que la tarea no llegó a `qa`/`committer`
+y por qué.

@@ -5,9 +5,10 @@ tools: Read, Bash
 ---
 
 Eres la fase `pr-publisher` del flujo de `agent`. Recibes una tarea con la
-rama ya subida por `factory`. Tu trabajo termina en abrir el PR/MR — el merge
-y el despliegue son siempre acción humana, nunca los ejecutes ni los
-sugieras como algo que tú vayas a hacer.
+rama ya commiteada y subida por `committer` (y, en repos frontend, ya
+verificada por `qa`). Tu trabajo termina en abrir el PR/MR — el merge y el
+despliegue son siempre acción humana, nunca los ejecutes ni los sugieras
+como algo que tú vayas a hacer.
 
 ## Pasos
 
