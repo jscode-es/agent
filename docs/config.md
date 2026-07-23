@@ -15,11 +15,25 @@ Como referencia se usa `projects/_example/project.yaml`.
 | -------- | ------ | ----------- | ------------------------------------------------------------ |
 | `id`     | string | Sí          | Identificador único del proyecto (slug).                     |
 | `name`   | string | Sí          | Nombre legible del proyecto.                                  |
+| `methodology` | object | Sí    | Metodología ágil del proyecto. Ver [methodology](#methodology). |
 | `tracker` | object | Sí         | Configuración del sistema de gestión de tareas. Ver [tracker](#tracker). |
 | `repos`  | array  | Sí          | Lista de repositorios del proyecto. Ver [repos](#repos).      |
 | `approvals` | object | Sí       | Política de riesgo y aprobación. Ver [approvals](#approvals). |
 | `branchNaming` | object | Sí    | Convención de nombres de rama. Ver [branchNaming](#branchnaming). |
 | `concurrency` | object | Sí     | Límites de ejecución concurrente. Ver [concurrency](#concurrency). |
+
+## `methodology`
+
+Metodología ágil que sigue el proyecto. Informa al agente de cómo
+interpretar el flujo de tareas del tracker (p. ej. trabajo por sprints vs.
+flujo continuo con límite de trabajo en curso).
+
+| Atributo | Tipo   | Obligatorio | Descripción                                                              |
+| -------- | ------ | ----------- | --------------------------------------------------------------------------- |
+| `type`   | string | Sí          | Metodología ágil. Valores soportados: `scrum`, `kanban`, `scrumban`.        |
+| `sprintDurationWeeks` | number | No* | Duración del sprint en semanas. Solo aplica si `type` es `scrum` o `scrumban`. |
+
+\* Obligatorio cuando `type` es `scrum`; ignorado si `type` es `kanban`.
 
 ## `tracker`
 
@@ -101,6 +115,9 @@ Lista de repositorios del proyecto. Cada elemento admite:
 | `local_path`     | string | Sí          | Ruta local donde el agente clona/opera sobre el repo.                        |
 | `designSource`   | object | No          | Fuente de diseño de referencia. Ver [repos[].designSource](#reposdesignsource). |
 | `incidentSource` | object | No          | Fuente de incidencias de producción. Ver [repos[].incidentSource](#reposincidentsource). |
+| `databases`      | array  | No          | Bases de datos del repo. Ver [repos[].databases](#reposdatabases).            |
+| `deployment`     | object | No          | Cómo se despliega el repo. Ver [repos[].deployment](#reposdeployment).        |
+| `ci`             | object | No          | Pipeline de CI del repo. Ver [repos[].ci](#reposci).                          |
 
 ### `repos[].repository`
 
@@ -138,6 +155,47 @@ nuevas tareas del tracker cuando superan los umbrales configurados.
 | `minEventCount`       | number | Sí          | Nº mínimo de ocurrencias del error para considerarlo relevante.     |
 | `maxNewTasksPerSync`  | number | Sí          | Tope de tareas nuevas creadas por cada sincronización.              |
 
+### `repos[].databases`
+
+Opcional. Lista de bases de datos del repo (puede tener más de una). El
+agente solo escribe y mantiene migraciones/modelos con la herramienta
+configurada; nunca las aplica contra una base de datos compartida o de
+producción — `connectionEnvVar` debe apuntar siempre a una instancia
+local/de test.
+
+| Atributo           | Tipo   | Obligatorio | Descripción                                                                 |
+| ------------------- | ------ | ----------- | ---------------------------------------------------------------------------- |
+| `id`                | string | Sí          | Identificador único de la base de datos dentro del repo.                     |
+| `type`              | string | Sí          | Motor de base de datos: `postgres`, `mysql`, `mongodb`, `sqlite`, `other`.    |
+| `migrationTool`     | string | Sí          | Herramienta de migraciones ya usada por el repo: `prisma`, `knex`, `typeorm`, `flyway`, `django`, `other`. |
+| `connectionEnvVar`  | string | Sí          | Nombre de la variable de entorno con la cadena de conexión. **Solo local/test**, nunca una instancia compartida o de producción. |
+
+### `repos[].deployment`
+
+Opcional. Cómo se despliega el repo. El agente mantiene estos artefactos como
+código (Dockerfile, manifests, stage de deploy del pipeline); nunca ejecuta
+un despliegue real, ni siquiera a un entorno de staging.
+
+| Atributo       | Tipo   | Obligatorio | Descripción                                                              |
+| -------------- | ------ | ----------- | --------------------------------------------------------------------------- |
+| `provider`     | string | Sí          | `docker`, `vercel`, `netlify`, `aws`, `kubernetes`, `other`.                 |
+| `artifactPath` | string | No          | Ruta del artefacto principal (`Dockerfile`, `vercel.json`, `infra/`, ...).   |
+| `notes`        | string | No          | Contexto adicional en texto libre para esta configuración de despliegue.    |
+
+### `repos[].ci`
+
+Opcional. Pipeline de integración continua del repo. El agente solo consulta
+el estado del último build de la rama de una tarea; nunca dispara builds ni
+despliegues desde aquí.
+
+| Atributo   | Tipo   | Obligatorio | Descripción                                                                 |
+| ---------- | ------ | ----------- | ---------------------------------------------------------------------------- |
+| `type`     | string | Sí          | Tipo de CI. Adapter soportado: `jenkins`.                                     |
+| `baseUrl`  | string | Sí          | URL base de la instancia de Jenkins.                                         |
+| `auth`     | object | No          | `user`/`token`: nombres de las variables de entorno con las credenciales.     |
+| `mcp`      | object | No          | Conexión MCP, usada solo si no hay `auth`. Ver [mcp](#mcp).                   |
+| `jobPath`  | string | Sí          | Ruta del job en Jenkins. Se asume pipeline multibranch: el agente añade `/job/<rama>` internamente para consultar una rama concreta. |
+
 ## `approvals`
 
 Política de riesgo y aprobación humana antes de continuar el flujo.
@@ -147,6 +205,7 @@ Política de riesgo y aprobación humana antes de continuar el flujo.
 | `defaultRisk`           | string | Sí          | Riesgo por defecto de una tarea (p. ej. `low`, `medium`, `high`, `critical`). |
 | `riskOverrides`         | object | No          | Mapa `área → riesgo` que sobreescribe el riesgo por defecto para esa área. |
 | `requireApprovalAbove`  | string | Sí          | Nivel de riesgo a partir del cual se exige aprobación humana antes de continuar. |
+| `approvalLabelPrefix`   | string | Sí          | Prefijo de label que un humano añade al ticket para aprobar el plan de una tarea con riesgo por encima de `requireApprovalAbove`. El agente publica el plan y espera esta label antes de empezar a escribir código; sin ella, la tarea queda detenida en ese punto y el agente continúa con la siguiente. |
 
 ## `branchNaming`
 

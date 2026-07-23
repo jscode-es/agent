@@ -28,7 +28,7 @@ al terminar de rellenar esta plantilla, no antes.
 
 ## Criterios de aceptación
 
-<!-- Given/When/Then o checklist verificable. Sin esto, factory no puede
+<!-- Given/When/Then o checklist verificable. Sin esto, agent no puede
      empezar: es la fuente de verdad del plan técnico y de los tests. -->
 
 - [ ]
