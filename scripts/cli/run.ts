@@ -1,3 +1,4 @@
+import { createAssistantAdapter } from '../adapters/assistant/index.js';
 import { createGitAdapter } from '../adapters/git/index.js';
 import { createGithubAdapter } from '../adapters/github/index.js';
 import { createGitlabAdapter } from '../adapters/gitlab/index.js';
@@ -18,6 +19,7 @@ import { createSentryAdapter } from '../adapters/sentry/index.js';
  */
 
 const factories = {
+	assistant: createAssistantAdapter,
 	git: createGitAdapter,
 	github: createGithubAdapter,
 	gitlab: createGitlabAdapter,

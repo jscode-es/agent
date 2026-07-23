@@ -36,8 +36,18 @@ export interface JiraAttachment {
 	mimeType: string;
 }
 
+export interface JiraCreateIssueInput {
+	projectKey: string;
+	summary: string;
+	/** Tipo de issue en el esquema del proyecto (p. ej. `Bug`, `Task`). */
+	issueType: string;
+	description?: string;
+	labels?: string[];
+}
+
 export interface JiraAdapter {
 	queryIssues(jql: string): Promise<JiraIssue[]>;
+	createIssue(input: JiraCreateIssueInput): Promise<{ key: string }>;
 	transitionIssue(key: string, transitionName: string): Promise<void>;
 	addComment(key: string, body: string): Promise<void>;
 	setLabels(key: string, labels: string[]): Promise<void>;
@@ -85,6 +95,37 @@ export function createJiraAdapter(config: JiraAdapterConfig): JiraAdapter {
 			}
 			const result = await callMcp('queryIssues', 'searchJiraIssuesUsingJql', { jql });
 			return result as JiraIssue[];
+		},
+
+		async createIssue(input) {
+			if (mode === 'api') {
+				const fields: Record<string, unknown> = {
+					project: { key: input.projectKey },
+					summary: input.summary,
+					issuetype: { name: input.issueType },
+				};
+				if (input.description) {
+					fields.description = {
+						type: 'doc',
+						version: 1,
+						content: [{ type: 'paragraph', content: [{ type: 'text', text: input.description }] }],
+					};
+				}
+				if (input.labels) fields.labels = input.labels;
+				const data = (await apiFetch('/rest/api/3/issue', {
+					method: 'POST',
+					body: JSON.stringify({ fields }),
+				})) as { key: string };
+				return { key: data.key };
+			}
+			const result = await callMcp('createIssue', 'createJiraIssue', {
+				projectKey: input.projectKey,
+				summary: input.summary,
+				issueType: input.issueType,
+				description: input.description,
+				labels: input.labels,
+			});
+			return result as { key: string };
 		},
 
 		async transitionIssue(key, transitionName) {

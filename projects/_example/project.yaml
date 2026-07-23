@@ -21,6 +21,7 @@ tracker:
     tagLabelPrefix: 'tag:'
     riskLabelPrefix: 'risk:'
     aiLabelPrefix: 'ai:'
+    bugIssueType: 'Bug'
     lock:
         labelPrefix: 'lock:'
         ttlMinutes: 45
@@ -45,6 +46,8 @@ repos:
           token: EXAMPLE_FIGMA_TOKEN
           fileKeys:
               - exampleWebFileKey
+      accessibility:
+          level: AA
       incidentSource:
           type: sentry
           organizationSlug: example
@@ -91,3 +94,8 @@ branchNaming:
 
 concurrency:
     maxConcurrentTasks: 2
+
+schedule:
+    days: weekdays
+    hours: '09:00-19:00'
+    timezone: Europe/Madrid
