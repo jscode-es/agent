@@ -37,12 +37,12 @@ Ejecuta el flujo de `agent` para el proyecto `$ARGUMENTS`.
       `/aprobar`).
    b. Si `planner` continuó normalmente, invoca `factory` con el plan
       resultante.
-   c. Si `factory` terminó sin errores y el `tag` del repo afectado es
-      frontend (`web`, `app-rn`, `app-ios`, `app-android`, `tv-web`,
-      `tv-native`, `cms`, `desktop`), invoca `qa`. Si `qa` bloquea la tarea
-      (algún criterio de aceptación no se cumplió en vivo), no sigas — pasa
-      a la siguiente tarea. Si el repo no es frontend, sáltate `qa` y
-      continúa directo al siguiente paso.
+   c. Si `factory` terminó sin errores y el `tag` del repo afectado no es
+      `common`, invoca `qa` (evidencia visual en repos frontend, de
+      petición/respuesta en `backend`). Si `qa` bloquea la tarea (algún
+      criterio de aceptación no se cumplió en vivo), no sigas — pasa a la
+      siguiente tarea. Si el repo es `common`, sáltate `qa` y continúa
+      directo al siguiente paso.
    d. Invoca `committer` para redactar el mensaje Conventional Commits y
       dejar la rama commiteada y subida.
    e. Invoca `pr-publisher` para abrir el PR/MR y liberar el lock.

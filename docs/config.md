@@ -52,6 +52,7 @@ Sistema de gestión de tareas (issues) del proyecto.
 | `riskLabelPrefix`| string | Sí          | Prefijo de label usado para marcar el riesgo asignado a una tarea.           |
 | `aiLabelPrefix`  | string | Sí          | Prefijo de label usado para marcar que una tarea la gestiona el agente/IA.   |
 | `bugIssueType`   | string | Sí          | Tipo de issue (`issuetype` en Jira) usado al crear tareas desde `incident-triager`, p. ej. `Bug`. Debe existir en el esquema del proyecto. |
+| `taskIssueType`  | string | Sí          | Tipo de issue usado al crear tareas manuales con `/crear-tarea`, p. ej. `Task`. Debe existir en el esquema del proyecto. |
 | `lock`           | object | Sí          | Bloqueo de tareas en curso. Ver [tracker.lock](#trackerlock).                |
 | `transitions`    | object | Sí          | Estados a los que mover el ticket en cada hito. Ver [tracker.transitions](#trackertransitions). |
 

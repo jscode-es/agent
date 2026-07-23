@@ -39,11 +39,12 @@
   tiene `repos[].accessibility` configurado, no solo los checks
   automatizados del repo — un fallo ahí bloquea el hand-off a `pr-publisher`
   igual que un typecheck roto.
-- El gate de `qa` (solo repos con `tag` frontend) es no negociable: si algún
-  criterio de aceptación no se verifica en vivo sobre la app corriendo, no
-  hay commit ni hand-off a `pr-publisher`. En repos sin UI propia (`backend`,
-  `common`) esta fase no aplica — ya quedan cubiertos por el gate de calidad
-  de `factory`.
+- El gate de `qa` (cualquier repo salvo `tag: common`) es no negociable: si
+  algún criterio de aceptación no se verifica en vivo — visualmente en
+  repos frontend, contra la API/servicio real en `backend` — no hay commit
+  ni hand-off a `pr-publisher`. Solo `common` (librerías/código compartido
+  sin superficie propia que levantar) queda fuera, cubierto por el gate de
+  calidad de `factory`.
 - `factory` nunca commitea ni sube la rama: eso lo hace siempre `committer`,
   con mensaje en formato Conventional Commits, y solo después de que
   `factory` (y, en repos frontend, `qa`) hayan pasado su gate.
@@ -52,8 +53,8 @@
 
 `task-reader → planner (incluye el gate de riesgo) → factory (incluye
 migraciones/artefactos de despliegue si aplican, y el gate de calidad) → qa
-(solo repos frontend, gate de criterios de aceptación en vivo) → committer
-(mensaje Conventional Commits, commit y push) → pr-publisher`.
+(gate de criterios de aceptación en vivo; no aplica al tag common) →
+committer (mensaje Conventional Commits, commit y push) → pr-publisher`.
 `incident-triager` es independiente y no bloquea el ciclo de una tarea.
 
 La transición `onMrMerged` la aplica un humano o la plataforma al mergear el

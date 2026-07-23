@@ -44,10 +44,11 @@ dispone** en todo lo que no se puede deshacer.
   y se detiene ahí — no escribe una línea de código hasta que el ticket
   tiene la label de aprobación (o hasta `/aprobar`, el único comando de
   este repo pensado para que lo ejecute una persona a mano).
-- **Lo que se verifica, se enseña.** En repos con interfaz, la fase `qa`
-  levanta la app de verdad y adjunta capturas al ticket como evidencia de
-  que los criterios de aceptación se cumplen — no es "confía en mí", es
-  "mira la captura".
+- **Lo que se verifica, se enseña.** La fase `qa` levanta la app o el
+  servicio de verdad y adjunta evidencia al ticket — capturas de pantalla en
+  frontend, transcripción de petición/respuesta contra la API real en
+  backend — de que los criterios de aceptación se cumplen. No es "confía en
+  mí", es "mira la evidencia".
 - **El merge y el despliegue son siempre de una persona.** El agente abre
   el PR/MR y ahí termina su trabajo. Nunca mergea, nunca despliega, nunca
   hace force-push, nunca borra una rama.
@@ -64,7 +65,7 @@ aparca y el resto del lote sigue sin bloquearse.
 | `task-reader` | Consulta el tracker, filtra por `ai:ready`/`tag`, calcula el riesgo y bloquea las tareas elegibles con un lock (labels con TTL). | Nunca — solo descarta lo que no es elegible. |
 | `planner` | Lee la tarea completa, redacta el plan técnico y lo publica como comentario en el ticket. | Si el riesgo supera el umbral y no hay aprobación humana todavía. |
 | `factory` | Implementa el plan siguiendo la skill `architecture` y la convención de carpetas del repo; corre el gate de calidad (lint/tests/cobertura del propio repo + autorevisión contra `security`, `performance` y, si aplica, `accessibility`). | Si el gate de calidad falla. |
-| `qa` | Solo en repos frontend: levanta la app, verifica en vivo cada criterio de aceptación y adjunta capturas al ticket como evidencia. | Si algún criterio no se cumple en la app real. |
+| `qa` | Levanta la app o el servicio y verifica en vivo cada criterio de aceptación: capturas de pantalla en repos frontend, transcripción de petición/respuesta en `backend`. No aplica a `common` (librerías sin superficie propia). Adjunta la evidencia al ticket. | Si algún criterio no se cumple contra la app/servicio real. |
 | `committer` | Redacta el mensaje en formato Conventional Commits y deja la rama commiteada y subida. | No para — solo formatea y sube lo que ya pasó los gates anteriores. |
 | `pr-publisher` | Abre el PR/MR, añade el estado de CI si lo hay, transiciona el ticket y libera el lock. | Nunca mergea ni despliega — su trabajo termina al abrir el PR/MR. |
 
@@ -140,6 +141,10 @@ antes de dar algo por terminado (`.claude/skills/`):
   tarea de riesgo alto/crítico.
 - `/sincronizar-incidencias [proyecto|todos]` — lanza `incident-triager` a
   mano, sin esperar al ciclo completo de `/iniciar`.
+- `/crear-tarea <proyecto> <tag-repo> <descripción libre>` — crea un ticket
+  siguiendo `templates/task.md` a partir de una descripción libre, sin
+  preguntas de ajuste en cada uso. Nunca la marca `ai:ready` — eso lo decide
+  siempre una persona, al terminar de completar la plantilla.
 
 ## Configurar un proyecto
 
