@@ -6,7 +6,8 @@
 		"node": ">=20"
 	},
 	"scripts": {
-		"typecheck": "tsc --noEmit"
+		"typecheck": "tsc --noEmit",
+		"cli": "tsx scripts/cli/run.ts"
 	},
 	"dependencies": {
 		"@gitbeaker/rest": "^42.3.0",
@@ -17,6 +18,7 @@
 	},
 	"devDependencies": {
 		"@types/node": "^22.13.0",
+		"tsx": "^4.23.1",
 		"typescript": "^5.7.3"
 	}
 }

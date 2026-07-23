@@ -1,6 +1,10 @@
 id: example-ott
 name: 'Example OTT'
 
+methodology:
+    type: scrum
+    sprintDurationWeeks: 2
+
 tracker:
     type: jira
     baseUrl: https://example.atlassian.net
@@ -34,6 +38,8 @@ repos:
           token: EXAMPLE_WEB_GITLAB_TOKEN
           path: ott/example-web
       local_path: '../example-ott/web'
+      deployment:
+          provider: vercel
       designSource:
           type: figma
           token: EXAMPLE_FIGMA_TOKEN
@@ -56,6 +62,21 @@ repos:
           token: EXAMPLE_API_GITLAB_TOKEN
           path: ott/example-api
       local_path: '../example-ott/api'
+      databases:
+          - id: primary
+            type: postgres
+            migrationTool: prisma
+            connectionEnvVar: EXAMPLE_API_DB_URL_LOCAL
+      deployment:
+          provider: docker
+          artifactPath: Dockerfile
+      ci:
+          type: jenkins
+          baseUrl: https://jenkins.example.es
+          auth:
+              user: EXAMPLE_JENKINS_USER
+              token: EXAMPLE_JENKINS_TOKEN
+          jobPath: ott/example-api
 
 approvals:
     defaultRisk: medium
@@ -63,6 +84,7 @@ approvals:
         payments: critical
         auth: critical
     requireApprovalAbove: medium
+    approvalLabelPrefix: 'approved:'
 
 branchNaming:
     pattern: '{type}/{jiraKey}-{slug}'

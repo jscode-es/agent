@@ -19,6 +19,7 @@ export interface JiraIssue {
 	key: string;
 	summary: string;
 	status: string;
+	labels: string[];
 }
 
 export interface JiraAttachmentInput {
@@ -71,12 +72,15 @@ export function createJiraAdapter(config: JiraAdapterConfig): JiraAdapter {
 			if (mode === 'api') {
 				const data = (await apiFetch('/rest/api/3/search/jql', {
 					method: 'POST',
-					body: JSON.stringify({ jql, fields: ['summary', 'status'] }),
-				})) as { issues: Array<{ key: string; fields: { summary: string; status: { name: string } } }> };
+					body: JSON.stringify({ jql, fields: ['summary', 'status', 'labels'] }),
+				})) as {
+					issues: Array<{ key: string; fields: { summary: string; status: { name: string }; labels: string[] } }>;
+				};
 				return data.issues.map((issue) => ({
 					key: issue.key,
 					summary: issue.fields.summary,
 					status: issue.fields.status.name,
+					labels: issue.fields.labels,
 				}));
 			}
 			const result = await callMcp('queryIssues', 'searchJiraIssuesUsingJql', { jql });
