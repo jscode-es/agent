@@ -50,7 +50,8 @@ Sistema de gestión de tareas (issues) del proyecto.
 | `query`          | object | Sí          | Qué tareas recoger. Ver [tracker.query](#trackerquery).                      |
 | `tagLabelPrefix` | string | Sí          | Prefijo de label usado para enrutar una tarea a un repo por su `tag`.        |
 | `riskLabelPrefix`| string | Sí          | Prefijo de label usado para marcar el riesgo asignado a una tarea.           |
-| `aiLabelPrefix`  | string | Sí          | Prefijo de label usado para marcar que una tarea la gestiona el agente/IA.   |
+| `aiLabelPrefix`  | string | Sí          | Prefijo de label usado para marcar que una tarea la gestiona el agente/IA. Es una de las dos señales de "lista para el agente"; la otra es `aiAssignee`. |
+| `aiAssignee`     | object | No          | Señal alternativa a la label `aiLabelPrefix`: el ticket asignado a esta persona/cuenta también se considera listo. Ver [tracker.aiAssignee](#trackeraiassignee). |
 | `bugIssueType`   | string | Sí          | Tipo de issue (`issuetype` en Jira) usado al crear tareas desde `incident-triager`, p. ej. `Bug`. Debe existir en el esquema del proyecto. |
 | `taskIssueType`  | string | Sí          | Tipo de issue usado al crear tareas manuales con `/crear-tarea`, p. ej. `Task`. Debe existir en el esquema del proyecto. |
 | `lock`           | object | Sí          | Bloqueo de tareas en curso. Ver [tracker.lock](#trackerlock).                |
@@ -80,6 +81,21 @@ error se propaga en vez de reintentarse por MCP.
 | `toolNames` | object | No          | Mapa `operación lógica → nombre real de tool`, para servidores no estándar.  |
 
 \* Se requiere `command` o `url` (uno de los dos).
+
+### `tracker.aiAssignee`
+
+Opcional. Segunda señal, alternativa a la label `{aiLabelPrefix}ready`, de que
+una tarea está lista para que el agente la trabaje: basta con que el ticket
+esté asignado a la persona/cuenta configurada aquí — no hace falta que además
+lleve la label. `task-reader` acepta cualquiera de las dos señales, no exige
+ambas a la vez.
+
+| Atributo | Tipo   | Obligatorio | Descripción                                                              |
+| -------- | ------ | ----------- | --------------------------------------------------------------------------- |
+| `email`  | string | No*         | Email de la cuenta asignada, comparado contra `emailAddress` del issue.     |
+| `name`   | string | No*         | Nombre visible de la cuenta, comparado contra `displayName` del issue. Sirve de respaldo cuando la configuración de privacidad del sitio Jira oculta `emailAddress`. |
+
+\* Se requiere al menos uno de los dos (`email` o `name`); si están ambos, basta con que coincida uno para dar la tarea por asignada al agente.
 
 ### `tracker.query`
 

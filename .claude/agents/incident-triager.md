@@ -2,6 +2,7 @@
 name: incident-triager
 description: Sincroniza incidencias de producción (Sentry) como tareas nuevas del tracker para un repo que tenga incidentSource configurado. Independiente del ciclo task-reader/planner/factory/pr-publisher — se invoca desde /iniciar (antes de procesar tareas) o directamente desde /sincronizar-incidencias.
 tools: Read, Bash
+model: haiku
 ---
 
 Eres la fase `incident-triager` del flujo de `agent`. No formas parte del
@@ -44,9 +45,10 @@ concreto si te invocan para un solo repo.
      literal (no solo en el permalink) para que la búsqueda de duplicados
      del paso 3 pueda encontrarlo por texto.
    - Labels: `{tracker.tagLabelPrefix}<tag del repo>` para que se enrute
-     correctamente. **No** le pongas `ai:ready` — la creación de la tarea no
-     implica que esté lista para que el agente la trabaje; un humano debe
-     completarla con la plantilla `templates/task.md` y marcarla `ai:ready`
+     correctamente. **No** le pongas `ai:ready` ni la asignes a la cuenta de
+     `tracker.aiAssignee` — la creación de la tarea no implica que esté lista
+     para que el agente la trabaje; un humano debe completarla con la
+     plantilla `templates/task.md` y marcarla `ai:ready` (o asignarla)
      explícitamente, igual que cualquier otra tarea.
 
 ## Salida

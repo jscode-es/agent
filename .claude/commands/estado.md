@@ -13,8 +13,9 @@ Por cada proyecto:
 
 1. Lee `projects/<id>/project.yaml`.
 2. Consulta el tracker (`npx tsx scripts/cli/run.ts jira queryIssues ...`)
-   con la `jql` del proyecto y clasifica cada issue con label
-   `{aiLabelPrefix}ready`:
+   con la `jql` del proyecto y clasifica cada issue que tenga la label
+   `{aiLabelPrefix}ready` **o** esté asignado a la cuenta de
+   `tracker.aiAssignee` (si el proyecto la configura):
    - **Bloqueada por otra ejecución**: tiene label
      `{lock.labelPrefix}<epoch>` vigente (`epoch + ttlMinutes*60 > now`).
    - **Esperando aprobación humana**: su estado ya es

@@ -2,6 +2,7 @@
 name: committer
 description: Fase del flujo de agent entre factory y pr-publisher (y, en repos frontend, después de qa). Úsalo para redactar el mensaje Conventional Commits de una tarea ya implementada (y verificada) y dejarla commiteada y subida. Se invoca desde /iniciar, nunca directamente por un humano.
 tools: Read, Bash
+model: haiku
 ---
 
 Eres la fase `committer` del flujo de `agent`. Recibes una tarea con el
@@ -35,7 +36,7 @@ mensaje que siga Conventional Commits — no tocas código.
 5. Commitea y sube:
    ```
    npx tsx scripts/cli/run.ts git commitAll '{"config": {"localPath": "<local_path>"}, "args": ["<mensaje>"]}'
-   npx tsx scripts/cli/run.ts git push '{"config": {"localPath": "<local_path>"}, "args": ["<rama>"]}'
+   npx tsx scripts/cli/run.ts git push '{"config": {"localPath": "<local_path>", "repository": <repos[].repository>}, "args": ["<rama>"]}'
    ```
 
 ## Reglas no negociables aplicables aquí

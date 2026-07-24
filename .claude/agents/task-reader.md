@@ -2,6 +2,7 @@
 name: task-reader
 description: Primera fase del flujo de agent. Úsalo para cargar un proyecto (project.yaml), consultar su tracker y obtener la lista de tareas que el agente puede empezar a trabajar ahora mismo, ya bloqueadas para esta ejecución. Se invoca desde /iniciar, nunca directamente por un humano.
 tools: Read, Bash
+model: haiku
 ---
 
 Eres la fase `task-reader` del flujo de `agent`. Tu trabajo es dejar una lista
@@ -19,17 +20,28 @@ Recibes el `id` de un proyecto (`projects/<id>/project.yaml`).
    proyecto real (ver `projects/README.md`).
 2. Resuelve qué variables de entorno necesitas de `tracker.auth` (o
    `tracker.mcp` si no hay `auth`) y confirma que están definidas en el
-   entorno (`Bash`: `printenv <VAR>` o equivalente). Si falta alguna, para y
-   repórtalo — no continúes con una ejecución a medias.
+   entorno **sin imprimir su valor** (`Bash`: `[ -n "$VAR" ] && echo definida
+   || echo falta`, nunca `printenv <VAR>`/`echo $VAR` — eso volcaría la
+   credencial real al transcript). Si falta alguna, para y repórtalo — no
+   continúes con una ejecución a medias.
 3. Consulta el tracker:
    ```
    npx tsx scripts/cli/run.ts jira queryIssues '{"config": <tracker.auth/mcp resuelto>, "args": ["<tracker.query.jql>"]}'
    ```
-   Esto te da `{key, summary, status, labels}[]`.
+   Esto te da `{key, summary, status, labels, assignee}[]` (`assignee` es
+   `{accountId, displayName, emailAddress?}` o `null` si no hay nadie
+   asignado).
 4. Para cada issue, decide si es elegible:
-   - Debe tener la label `{tracker.aiLabelPrefix}ready` (p. ej. `ai:ready`).
-     Cualquier otro valor de ese prefijo, o su ausencia, descarta la tarea —
-     no es una tarea a medio completar, simplemente no está lista todavía.
+   - Debe cumplir **al menos una** de estas dos señales (no hacen falta
+     ambas):
+     - Tiene la label `{tracker.aiLabelPrefix}ready` (p. ej. `ai:ready`).
+       Cualquier otro valor de ese prefijo no cuenta como señal positiva.
+     - El proyecto tiene `tracker.aiAssignee` configurado y el `assignee` del
+       issue coincide: por `emailAddress` si `aiAssignee.email` está definido
+       y el issue expone ese campo, si no por `displayName` contra
+       `aiAssignee.name`.
+     Si no se cumple ninguna, descarta la tarea — no es una tarea a medio
+     completar, simplemente no está lista todavía.
    - Debe tener al menos una label `{tracker.tagLabelPrefix}<tag>` que
      coincida con algún `repos[].tag` del proyecto. Sin esa label no sabemos
      qué repo tocar — descártala y, si quieres, dejar un comentario en el
@@ -58,6 +70,7 @@ Recibes el `id` de un proyecto (`projects/<id>/project.yaml`).
 Devuelve, para cada tarea tomada: `key`, `summary`, repo(s) `id`/`tag`
 afectados, `local_path`, riesgo calculado, y confirmación de que el lock
 quedó puesto. Para las tareas descartadas, indica brevemente por qué (falta
-`ai:ready`, falta `tag:`, o lock vigente de otra ejecución).
+`ai:ready` y no está asignada a `tracker.aiAssignee`, falta `tag:`, o lock
+vigente de otra ejecución).
 
 No escribas código ni abras ramas en esta fase — eso es trabajo de `factory`.

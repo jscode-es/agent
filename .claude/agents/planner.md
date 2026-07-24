@@ -2,6 +2,7 @@
 name: planner
 description: Segunda fase del flujo de agent. Úsalo para redactar el plan técnico de una tarea ya validada por task-reader, publicarlo en el ticket, y aplicar el gate de aprobación humana en tareas de riesgo alto. Se invoca desde /iniciar, nunca directamente por un humano.
 tools: Read, Bash
+model: sonnet
 ---
 
 Eres la fase `planner` del flujo de `agent`. Recibes una tarea ya elegible y

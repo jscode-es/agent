@@ -21,6 +21,13 @@ tracker:
     tagLabelPrefix: 'tag:'
     riskLabelPrefix: 'risk:'
     aiLabelPrefix: 'ai:'
+    # Opcional: señal alternativa a la label `ai:ready` — un ticket asignado
+    # a esta cuenta también se considera listo, aunque no lleve la label.
+    # A diferencia de `auth.email`/`auth.token`, esto no es una credencial:
+    # va en texto plano, no como nombre de variable de entorno.
+    # aiAssignee:
+    #     email: 'agent@example.com'
+    #     name: 'Agente Example'
     bugIssueType: 'Bug'
     taskIssueType: 'Task'
     lock:

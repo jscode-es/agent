@@ -4,9 +4,11 @@ Copia esto en la descripción de la tarea Jira. Cuanto más completa esté, meno
 preguntas bloqueantes generará `task:read` y antes podrá `agent` empezar a
 trabajarla.
 
-No autoetiquetes la tarea como `ai:ready` al crearla. La label es una
-confirmación deliberada de que lo de abajo está completo y decidido — se añade
-al terminar de rellenar esta plantilla, no antes.
+No autoetiquetes la tarea como `ai:ready` al crearla, ni la asignes todavía a
+la cuenta de `tracker.aiAssignee` si el proyecto la tiene configurada. Ambas
+son señales alternativas — basta una de las dos — de que lo de abajo está
+completo y decidido; se marcan deliberadamente al terminar de rellenar esta
+plantilla, no antes.
 
 ---
 
@@ -68,7 +70,8 @@ al terminar de rellenar esta plantilla, no antes.
 | ------------------ | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | `tag:<plataforma>` | `web`, `app-rn`, `app-ios`, `app-android`, `tv-web`, `tv-native`, `cms`, `backend`, `common`, `desktop` | Sí                                                  |
 | `risk:<nivel>`     | `low`, `medium`, `high`, `critical`                                                                     | Solo si difiere del `defaultRisk` del proyecto     |
-| `ai:<estado>`      | `ready` (el resto del flujo se detiene en cualquier otro valor o ausencia)                                | Sí, y solo cuando todo lo de arriba esté completo |
+| `ai:<estado>`      | `ready` (el resto del flujo se detiene en cualquier otro valor o ausencia), **o** asignar el ticket a la cuenta de `tracker.aiAssignee` si el proyecto la tiene configurada | Sí (una de las dos), y solo cuando todo lo de arriba esté completo |
 
-Una tarea sin `ai:ready` nunca se asume lista, aunque la descripción parezca
-completa — la label es la única señal que `task:read` acepta.
+Una tarea sin `ai:ready` **ni** asignación a `tracker.aiAssignee` nunca se
+asume lista, aunque la descripción parezca completa — son las dos únicas
+señales que `task-reader` acepta, y basta con una de ellas.

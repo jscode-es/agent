@@ -15,11 +15,19 @@ export interface JiraAdapterConfig {
 	mcp?: McpConnectionConfig;
 }
 
+export interface JiraAssignee {
+	accountId: string;
+	displayName: string;
+	/** Puede faltar si la configuración de privacidad del sitio Jira la oculta. */
+	emailAddress?: string;
+}
+
 export interface JiraIssue {
 	key: string;
 	summary: string;
 	status: string;
 	labels: string[];
+	assignee: JiraAssignee | null;
 }
 
 export interface JiraAttachmentInput {
@@ -82,15 +90,30 @@ export function createJiraAdapter(config: JiraAdapterConfig): JiraAdapter {
 			if (mode === 'api') {
 				const data = (await apiFetch('/rest/api/3/search/jql', {
 					method: 'POST',
-					body: JSON.stringify({ jql, fields: ['summary', 'status', 'labels'] }),
+					body: JSON.stringify({ jql, fields: ['summary', 'status', 'labels', 'assignee'] }),
 				})) as {
-					issues: Array<{ key: string; fields: { summary: string; status: { name: string }; labels: string[] } }>;
+					issues: Array<{
+						key: string;
+						fields: {
+							summary: string;
+							status: { name: string };
+							labels: string[];
+							assignee: { accountId: string; displayName: string; emailAddress?: string } | null;
+						};
+					}>;
 				};
 				return data.issues.map((issue) => ({
 					key: issue.key,
 					summary: issue.fields.summary,
 					status: issue.fields.status.name,
 					labels: issue.fields.labels,
+					assignee: issue.fields.assignee
+						? {
+								accountId: issue.fields.assignee.accountId,
+								displayName: issue.fields.assignee.displayName,
+								emailAddress: issue.fields.assignee.emailAddress,
+							}
+						: null,
 				}));
 			}
 			const result = await callMcp('queryIssues', 'searchJiraIssuesUsingJql', { jql });

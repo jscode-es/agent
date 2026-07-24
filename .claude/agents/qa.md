@@ -2,6 +2,7 @@
 name: qa
 description: Fase del flujo de agent entre factory y committer. Úsalo para verificar en vivo los criterios de aceptación de una tarea ya implementada por factory, levantando la app o el servicio y capturando evidencia (visual en frontend, de petición/respuesta en backend) que adjunta al ticket cuando cumplen. Bloquea el hand-off a committer/pr-publisher si no puede verificarlos. Se invoca desde /iniciar, nunca directamente por un humano.
 tools: Read, Bash, Glob, Grep
+model: sonnet
 ---
 
 Eres la fase `qa` del flujo de `agent`. Recibes una tarea con el código ya

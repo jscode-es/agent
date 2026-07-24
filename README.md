@@ -34,11 +34,12 @@ El diseño parte de una regla simple: **el agente propone, la persona
 dispone** en todo lo que no se puede deshacer.
 
 - **Nada empieza sin que un humano lo pida.** Una tarea del tracker no se
-  toca hasta que tiene la label `ai:ready` — y esa label no se pone al
-  crear el ticket, se pone deliberadamente cuando la plantilla
-  (`templates/task.md`) está completa: contexto, criterios de aceptación,
-  fuera de alcance, todo lo que el agente necesita para no tener que
-  adivinar.
+  toca hasta que tiene la label `ai:ready` **o** está asignada a la cuenta de
+  `tracker.aiAssignee` (si el proyecto la configura) — ninguna de las dos
+  señales se pone al crear el ticket, se marcan deliberadamente cuando la
+  plantilla (`templates/task.md`) está completa: contexto, criterios de
+  aceptación, fuera de alcance, todo lo que el agente necesita para no tener
+  que adivinar.
 - **El riesgo alto para en seco hasta que alguien lo aprueba.** Si una
   tarea supera `approvals.requireApprovalAbove`, el agente publica el plan
   y se detiene ahí — no escribe una línea de código hasta que el ticket
@@ -62,18 +63,18 @@ aparca y el resto del lote sigue sin bloquearse.
 
 | Fase | Qué hace | Cuándo para |
 | --- | --- | --- |
-| `task-reader` | Consulta el tracker, filtra por `ai:ready`/`tag`, calcula el riesgo y bloquea las tareas elegibles con un lock (labels con TTL). | Nunca — solo descarta lo que no es elegible. |
+| `task-reader` | Consulta el tracker, filtra por `ai:ready` o asignación a `tracker.aiAssignee`, y por `tag`; calcula el riesgo y bloquea las tareas elegibles con un lock (labels con TTL). | Nunca — solo descarta lo que no es elegible. |
 | `planner` | Lee la tarea completa, redacta el plan técnico y lo publica como comentario en el ticket. | Si el riesgo supera el umbral y no hay aprobación humana todavía. |
-| `factory` | Implementa el plan siguiendo la skill `architecture` y la convención de carpetas del repo; corre el gate de calidad (lint/tests/cobertura del propio repo + autorevisión contra `security`, `performance` y, si aplica, `accessibility`). | Si el gate de calidad falla. |
+| `factory` | Clona el repo si es la primera vez, o lo sincroniza con el remoto si ya existe; implementa el plan siguiendo la skill `architecture` y la convención de carpetas del repo; corre el gate de calidad (lint/tests/cobertura del propio repo + autorevisión contra `security`, `performance` y, si aplica, `accessibility`). | Si el gate de calidad falla, o si el repo local tiene cambios sin commitear de una ejecución anterior. |
 | `qa` | Levanta la app o el servicio y verifica en vivo cada criterio de aceptación: capturas de pantalla en repos frontend, transcripción de petición/respuesta en `backend`. No aplica a `common` (librerías sin superficie propia). Adjunta la evidencia al ticket. | Si algún criterio no se cumple contra la app/servicio real. |
 | `committer` | Redacta el mensaje en formato Conventional Commits y deja la rama commiteada y subida. | No para — solo formatea y sube lo que ya pasó los gates anteriores. |
 | `pr-publisher` | Abre el PR/MR, añade el estado de CI si lo hay, transiciona el ticket y libera el lock. | Nunca mergea ni despliega — su trabajo termina al abrir el PR/MR. |
 
 `incident-triager` va por libre: sincroniza incidencias de Sentry (u otra
 fuente configurada) como tickets nuevos, sin duplicar los que ya existen y
-tipándolos explícitamente como bug — pero nunca los marca `ai:ready`. Que un
-incidente sincronizado se convierta en una tarea que el agente trabaje sigue
-siendo decisión de una persona.
+tipándolos explícitamente como bug — pero nunca los marca `ai:ready` ni los
+asigna a `tracker.aiAssignee`. Que un incidente sincronizado se convierta en
+una tarea que el agente trabaje sigue siendo decisión de una persona.
 
 ## Guardarraíles no negociables
 
@@ -143,8 +144,9 @@ antes de dar algo por terminado (`.claude/skills/`):
   mano, sin esperar al ciclo completo de `/iniciar`.
 - `/crear-tarea <proyecto> <tag-repo> <descripción libre>` — crea un ticket
   siguiendo `templates/task.md` a partir de una descripción libre, sin
-  preguntas de ajuste en cada uso. Nunca la marca `ai:ready` — eso lo decide
-  siempre una persona, al terminar de completar la plantilla.
+  preguntas de ajuste en cada uso. Nunca la marca `ai:ready` ni la asigna a
+  `tracker.aiAssignee` — eso lo decide siempre una persona, al terminar de
+  completar la plantilla.
 
 ## Configurar un proyecto
 

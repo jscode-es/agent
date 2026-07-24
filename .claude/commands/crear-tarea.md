@@ -33,14 +33,15 @@ lo invoques desde `/iniciar` ni desde ningún subagente.
    ```
    npx tsx scripts/cli/run.ts jira createIssue '{"config": <tracker.auth/mcp resuelto>, "args": [{"projectKey": "<tracker.projectKey>", "issueType": "<tracker.taskIssueType>", "summary": "<resumen corto derivado de la descripción>", "description": "<plantilla de templates/task.md ya rellenada>", "labels": ["<tracker.tagLabelPrefix><tag-repo>"]}]}'
    ```
-5. **Nunca** añadas la label `{tracker.aiLabelPrefix}ready` en este paso —
-   igual que exige `templates/task.md`, esa label es una confirmación
-   deliberada de que la plantilla está completa y decidida, no algo que se
-   ponga al crear la tarea; sin ella, `task-reader` la ignora hasta que
-   alguien la complete y la marque a mano. Si la descripción deja claro que
-   el riesgo difiere de `approvals.defaultRisk`, añade también
-   `{tracker.riskLabelPrefix}<nivel>`; si no es evidente, no la pongas — que
-   quede el default del proyecto.
+5. **Nunca** añadas la label `{tracker.aiLabelPrefix}ready` en este paso, ni
+   asignes el ticket a la cuenta de `tracker.aiAssignee` (si el proyecto la
+   tiene configurada) — igual que exige `templates/task.md`, son dos señales
+   alternativas de confirmación deliberada de que la plantilla está completa
+   y decidida, no algo que se ponga al crear la tarea; sin ninguna de las
+   dos, `task-reader` la ignora hasta que alguien la complete y la marque a
+   mano. Si la descripción deja claro que el riesgo difiere de
+   `approvals.defaultRisk`, añade también `{tracker.riskLabelPrefix}<nivel>`;
+   si no es evidente, no la pongas — que quede el default del proyecto.
 
 ## Salida
 

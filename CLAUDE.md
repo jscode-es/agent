@@ -5,8 +5,10 @@
 - Nunca mergear un PR/MR ni ejecutar un despliegue: son siempre acciones
   humanas. El agente abre el PR/MR (`pr-publisher`) y se detiene ahí.
 - Nunca force-push, borrar ramas o repos, ni modificar pipelines/CI-CD.
-- Una tarea solo se trabaja si tiene la label `ai:ready` (`tracker.aiLabelPrefix`);
-  cualquier otro valor o su ausencia detiene el flujo para esa tarea.
+- Una tarea solo se trabaja si tiene la label `ai:ready` (`tracker.aiLabelPrefix`)
+  o está asignada a la cuenta configurada en `tracker.aiAssignee` — basta con
+  una de las dos señales, no hacen falta ambas; cualquier otro caso detiene el
+  flujo para esa tarea.
 - En tareas con `risk` por encima de `approvals.requireApprovalAbove`, no se
   escribe código sin que exista antes en el ticket la label de
   `approvals.approvalLabelPrefix`. Sin ella, la tarea se deja detenida tras
@@ -15,7 +17,12 @@
   (`tracker.lock`); se respeta siempre `concurrency.maxConcurrentTasks`.
 - Las credenciales nunca se escriben en código, commits, comentarios de
   PR/ticket ni logs — solo se resuelven desde variables de entorno (ver
-  `.env.example` y `requireEnv` en `scripts/adapters/common/env.ts`).
+  `.env.example` y `requireEnv` en `scripts/adapters/common/env.ts`). Antes
+  de cualquier comando que las toque, sigue la skill `credential-safety`
+  (`.claude/skills/credential-safety/`); hay además un hook (`.claude/hooks/
+  guard-env-leak.mjs`) que bloquea los patrones más comunes de fuga
+  (`printenv`, `echo $VAR`, `env` a secas, `cat .env`, `git remote -v`) como
+  red de seguridad, no como sustituto de ese criterio.
 - La carpeta `agent/` de cada repo gestionado es la única zona de escritura
   del agente fuera del código de la tarea; nunca se mezcla con código de
   producto.

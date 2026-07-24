@@ -1,0 +1,63 @@
+id: miattv
+name: 'MiatTV'
+
+methodology:
+    type: scrum
+    sprintDurationWeeks: 2
+
+tracker:
+    type: jira
+    baseUrl: https://jscode-team.atlassian.net/
+    projectKey: EX
+    # auth y mcp son alternativos: si se define auth, el agente usa la API
+    # directa de Jira; mcp solo se usa como fallback si no hay auth.
+    auth:
+        email: MIATTV_JIRA_EMAIL
+        token: MIATTV_JIRA_API_TOKEN
+    # mcp:
+    #     url: https://mcp.atlassian.com/v1/sse
+    query:
+        jql: 'project = EX AND statusCategory != Done ORDER BY priority DESC, created ASC'
+    tagLabelPrefix: 'tag:'
+    riskLabelPrefix: 'risk:'
+    aiLabelPrefix: 'ai:'
+    # Señal alternativa a la label `ai:ready`: un ticket asignado a esta
+    # cuenta también se considera listo para que el agente lo trabaje.
+    aiAssignee:
+        email: 'sgonzalez+agent@jscode.es'
+        name: 'Agente Sergio'
+    bugIssueType: 'Error'
+    taskIssueType: 'Tarea'
+    lock:
+        labelPrefix: 'lock:'
+        ttlMinutes: 45
+    transitions:
+        onPlanPublished: 'En curso'
+        onMrOpened: 'En revisión'
+        onMrMerged: 'Listo'
+
+repos:
+    - id: web
+      tag: web
+      repository:
+          type: github
+          baseUrl: https://github.com
+          token: MIATTV_API_GITHUB_TOKEN
+          path: jscode-es/miattv
+      local_path: '../miattv/web'
+      accessibility:
+          level: AA
+
+approvals:
+    defaultRisk: medium
+    riskOverrides:
+        payments: critical
+        auth: critical
+    requireApprovalAbove: medium
+    approvalLabelPrefix: 'approved:'
+
+branchNaming:
+    pattern: '{type}/{jiraKey}-{slug}'
+
+concurrency:
+    maxConcurrentTasks: 2
